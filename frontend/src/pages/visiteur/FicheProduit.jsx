@@ -52,7 +52,7 @@ export default function FicheProduit() {
 
   const enRupture = aDesVariantes && varianteChoisie && varianteChoisie.quantite_stock < 1;
   const stockInsuffisant = aDesVariantes && varianteChoisie && quantite > varianteChoisie.quantite_stock;
-  const produitEnStock = !aDesVariantes || produit.variantes.some((v) => v.quantite_stock > 0);
+  const produitEnStock = aDesVariantes && produit.variantes.some((v) => Number(v.quantite_stock) > 0);
 
   function choisirTaille(taille) {
     setTailleChoisie(taille);
@@ -68,6 +68,10 @@ export default function FicheProduit() {
   }
 
   function validerSelection() {
+    if (!produitEnStock) {
+      setMessage('Ce produit est épuisé.');
+      return false;
+    }
     if (aDesVariantes && !tailleChoisie) {
       setMessage('Veuillez choisir une taille.');
       return false;
@@ -178,7 +182,7 @@ export default function FicheProduit() {
                 </div>
               )}
 
-              {enRupture && <p className="mt-2 text-sm text-red-600">Cette option est en rupture de stock.</p>}
+              {enRupture && <p className="mt-2 text-sm text-red-600">Cette option est épuisée.</p>}
             </div>
           )}
 
@@ -201,10 +205,10 @@ export default function FicheProduit() {
           {message && <p className="mt-4 text-sm font-medium text-rose-dark">{message}</p>}
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <button onClick={handleAcheterMaintenant} disabled={enRupture} className="btn-rose">
+            <button onClick={handleAcheterMaintenant} disabled={!produitEnStock || enRupture} className="btn-rose">
               Acheter maintenant
             </button>
-            <button onClick={handleAjouterAuPanier} disabled={enRupture} className="btn-rose-outline">
+            <button onClick={handleAjouterAuPanier} disabled={!produitEnStock || enRupture} className="btn-rose-outline">
               Ajouter au panier
             </button>
           </div>

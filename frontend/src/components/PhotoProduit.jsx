@@ -13,7 +13,7 @@ export default function PhotoProduit({ src, alt, className, enStock = true, affi
       )}
       {afficherBadge && !enStock && (
         <span className="absolute left-3 top-3 rounded-full bg-gray-700/90 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white shadow-md">
-          Rupture de stock
+          Épuisé
         </span>
       )}
 

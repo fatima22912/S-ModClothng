@@ -6,8 +6,8 @@ export const API_BASE_URL = API_URL.replace(/\/api\/?$/, '');
 export const BOUTIQUE = {
   nom: "S'Mod Clothing",
   proprietaire: 'Ngoné Seck',
-  telephones: ['787346777', '786525821'],
-  whatsapp: '221787346777',
+  telephones: ['786525821'],
+  whatsapp: '221786525821',
   wavePaymentLink: 'https://pay.wave.com/m/M_sn_nSnCGLfVeL3K/c/sn/',
 };
 

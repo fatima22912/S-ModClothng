@@ -3,8 +3,7 @@ import PhotoProduit from './PhotoProduit.jsx';
 import { buildImageUrl, formaterPrix } from '../config.js';
 
 export default function CarteProduit({ produit, delai = 0 }) {
-  const enStock =
-    produit.stock_total === undefined || Number(produit.nb_variantes) === 0 || Number(produit.stock_total) > 0;
+  const enStock = produit.stock_total === undefined || Number(produit.stock_total) > 0;
   const enPromo = produit.prix_promo && Number(produit.prix_promo) < Number(produit.prix);
   const reduction = enPromo ? Math.round((1 - produit.prix_promo / produit.prix) * 100) : 0;
 
