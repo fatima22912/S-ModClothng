@@ -189,7 +189,7 @@ export default function AdminProduits() {
         <button
           onClick={() => setEspaceActif('bijoux')}
           className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
-            espaceActif === 'bijoux' ? 'bg-noir-bijou text-or-light' : 'bg-or-light text-or-dark hover:bg-or/20'
+            espaceActif === 'bijoux' ? 'bg-rose text-white' : 'bg-rose-light text-rose-dark hover:bg-rose/20'
           }`}
         >
           Bijoux
@@ -303,11 +303,7 @@ export default function AdminProduits() {
                       type="button"
                       onClick={() => setChamps((c) => ({ ...c, espace: esp, id_categorie: '' }))}
                       className={`flex-1 rounded-lg border-2 px-3 py-2 text-sm font-semibold transition ${
-                        champs.espace === esp
-                          ? esp === 'bijoux'
-                            ? 'border-or bg-noir-bijou text-or-light'
-                            : 'border-rose bg-rose text-white'
-                          : 'border-gray-300 text-gray-600'
+                        champs.espace === esp ? 'border-rose bg-rose text-white' : 'border-gray-300 text-gray-600'
                       }`}
                     >
                       {esp === 'bijoux' ? 'Bijoux' : 'Vêtements'}

@@ -1,20 +1,19 @@
-import { DEVELOPPEUR, BOUTIQUE } from '../config.js';
+import { DEVELOPPEUR, BOUTIQUE, NOMS_ESPACE } from '../config.js';
 import { useEspace } from '../context/EspaceContext.jsx';
-import { useTheme } from '../theme.js';
 
 export default function Footer() {
   const { espace } = useEspace();
-  const theme = useTheme(espace);
-  const accentSvg = espace === 'bijoux' ? 'text-noir-bijou' : 'text-rose-dark';
-  const accentIcone = espace === 'bijoux' ? 'text-or' : 'text-rose-light';
+  const nom = NOMS_ESPACE[espace];
+  const tagline =
+    espace === 'bijoux' ? 'Bijoux fins et pièces précieuses' : 'Boutique en ligne de vêtements pour femmes';
 
   return (
-    <footer className={`relative mt-20 bg-gradient-to-b ${theme.degradeFooter} text-white`}>
+    <footer className="relative mt-20 bg-gradient-to-b from-rose-dark to-[#7d0c47] text-white">
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 60"
         preserveAspectRatio="none"
-        className={`absolute -top-[38px] left-0 h-10 w-full sm:-top-[58px] sm:h-14 ${accentSvg}`}
+        className="absolute -top-[38px] left-0 h-10 w-full text-rose-dark sm:-top-[58px] sm:h-14"
       >
         <path
           fill="currentColor"
@@ -24,16 +23,16 @@ export default function Footer() {
 
       <div className="container-page relative grid gap-10 py-12 md:grid-cols-3">
         <div>
-          <h3 className="font-display text-xl font-bold">{theme.nom}</h3>
+          <h3 className="font-display text-xl font-bold">{nom}</h3>
           <p className="mt-2 flex items-center gap-1.5 text-sm text-white/80">
-            {theme.tagline}
-            {espace === 'vetements' && <span className="text-rose-light">♥</span>}
+            {tagline}
+            <span className="text-rose-light">♥</span>
           </p>
         </div>
 
         <div>
           <h4 className="mb-3 flex items-center gap-2 font-semibold">
-            <IconeTelephone className={accentIcone} />
+            <IconeTelephone />
             Contact
           </h4>
           <ul className="space-y-1.5 text-sm text-white/80">
@@ -49,7 +48,7 @@ export default function Footer() {
 
         <div>
           <h4 className="mb-3 flex items-center gap-2 font-semibold">
-            <IconeLieu className={accentIcone} />
+            <IconeLieu />
             Livraison
           </h4>
           <p className="text-sm text-white/80">Livraison partout dans le monde</p>
@@ -57,7 +56,7 @@ export default function Footer() {
       </div>
 
       <div className="relative border-t border-white/15 py-4 text-center text-xs text-white/70">
-        © {new Date().getFullYear()} {theme.nom}. Tous droits réservés.
+        © {new Date().getFullYear()} {nom}. Tous droits réservés.
         <p className="mt-1.5">
           Site conçu par {DEVELOPPEUR.nom} — besoin d'un site ou d'une application&nbsp;?{' '}
           <a href={`tel:+221${DEVELOPPEUR.telephone}`} className="underline hover:text-white">
@@ -73,9 +72,9 @@ export default function Footer() {
   );
 }
 
-function IconeTelephone({ className = 'text-rose-light' }) {
+function IconeTelephone() {
   return (
-    <svg viewBox="0 0 24 24" className={`h-4 w-4 ${className}`} fill="none" stroke="currentColor" strokeWidth="2">
+    <svg viewBox="0 0 24 24" className="h-4 w-4 text-rose-light" fill="none" stroke="currentColor" strokeWidth="2">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -85,9 +84,9 @@ function IconeTelephone({ className = 'text-rose-light' }) {
   );
 }
 
-function IconeLieu({ className = 'text-rose-light' }) {
+function IconeLieu() {
   return (
-    <svg viewBox="0 0 24 24" className={`h-4 w-4 ${className}`} fill="none" stroke="currentColor" strokeWidth="2">
+    <svg viewBox="0 0 24 24" className="h-4 w-4 text-rose-light" fill="none" stroke="currentColor" strokeWidth="2">
       <path strokeLinecap="round" strokeLinejoin="round" d="M12 21s-7-6.1-7-11a7 7 0 1114 0c0 4.9-7 11-7 11z" />
       <circle cx="12" cy="10" r="2.5" />
     </svg>

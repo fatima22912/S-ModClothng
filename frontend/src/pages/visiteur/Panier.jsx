@@ -3,19 +3,17 @@ import { usePanier } from '../../context/PanierContext.jsx';
 import ImageAvecSecours from '../../components/ImageAvecSecours.jsx';
 import { buildImageUrl, formaterPrix } from '../../config.js';
 import { useEspace } from '../../context/EspaceContext.jsx';
-import { useTheme } from '../../theme.js';
 
 export default function Panier() {
   const { articles, modifierQuantite, retirerArticle, total } = usePanier();
   const navigate = useNavigate();
   const { espace } = useEspace();
-  const theme = useTheme(espace);
 
   if (articles.length === 0) {
     return (
       <div className="container-page flex flex-col items-center gap-4 py-24 text-center">
         <p className="text-lg text-gray-600">Votre panier est vide.</p>
-        <Link to={`/${espace}/catalogue`} className={theme.bouton}>
+        <Link to={`/${espace}/catalogue`} className="btn-rose">
           Découvrir le catalogue
         </Link>
       </div>
@@ -47,7 +45,7 @@ export default function Panier() {
                       {article.couleur && ` · Couleur : ${article.couleur}`}
                     </p>
                   )}
-                  <p className={`text-sm font-semibold ${theme.texte}`}>{formaterPrix(article.prix)}</p>
+                  <p className="text-sm font-semibold text-rose-dark">{formaterPrix(article.prix)}</p>
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -81,9 +79,9 @@ export default function Panier() {
         <div className="h-fit rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between text-lg font-semibold">
             <span>Total</span>
-            <span className={theme.texte}>{formaterPrix(total)}</span>
+            <span className="text-rose-dark">{formaterPrix(total)}</span>
           </div>
-          <button onClick={() => navigate('/commande')} className={`${theme.bouton} mt-6 w-full`}>
+          <button onClick={() => navigate('/commande')} className="btn-rose mt-6 w-full">
             Passer la commande
           </button>
           <Link to={`/${espace}/catalogue`} className="mt-3 block text-center text-sm text-gray-600 hover:underline">

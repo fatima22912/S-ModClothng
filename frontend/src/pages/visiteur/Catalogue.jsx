@@ -2,11 +2,9 @@ import { useEffect, useState } from 'react';
 import { api } from '../../services/api.js';
 import CarteProduit from '../../components/CarteProduit.jsx';
 import { useEspace } from '../../context/EspaceContext.jsx';
-import { useTheme } from '../../theme.js';
 
 export default function Catalogue() {
   const { espace } = useEspace();
-  const theme = useTheme(espace);
   const [produits, setProduits] = useState([]);
   const [categories, setCategories] = useState([]);
   const [categorieActive, setCategorieActive] = useState(null);
@@ -30,13 +28,17 @@ export default function Catalogue() {
 
   return (
     <div className="container-page py-10">
-      <h1 className="mb-6 animate-fade-in-up font-display text-2xl font-bold text-gray-900">Catalogue</h1>
+      <h1 className="mb-6 animate-fade-in-up font-display text-2xl font-bold text-gray-900">
+        {espace === 'bijoux' ? 'Bijoux' : 'Vêtements'}
+      </h1>
 
       <div className="mb-8 flex animate-fade-in-up flex-wrap gap-2 [animation-delay:100ms]">
         <button
           onClick={() => setCategorieActive(null)}
           className={`rounded-full px-4 py-2 font-display text-sm font-medium tracking-wide shadow-sm transition ${
-            categorieActive === null ? theme.pastilleActive : theme.pastilleInactive
+            categorieActive === null
+              ? 'bg-rose text-white shadow-rose/30'
+              : 'bg-rose-light text-rose-dark shadow-none hover:bg-rose/20'
           }`}
         >
           Toutes
@@ -46,7 +48,9 @@ export default function Catalogue() {
             key={cat.id}
             onClick={() => setCategorieActive(cat.id)}
             className={`rounded-full px-4 py-2 font-display text-sm font-medium tracking-wide shadow-sm transition ${
-              categorieActive === cat.id ? theme.pastilleActive : theme.pastilleInactive
+              categorieActive === cat.id
+                ? 'bg-rose text-white shadow-rose/30'
+                : 'bg-rose-light text-rose-dark shadow-none hover:bg-rose/20'
             }`}
           >
             {cat.nom}

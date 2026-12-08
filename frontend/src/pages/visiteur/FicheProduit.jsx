@@ -4,15 +4,11 @@ import { api } from '../../services/api.js';
 import { usePanier } from '../../context/PanierContext.jsx';
 import PhotoProduit from '../../components/PhotoProduit.jsx';
 import { buildImageUrl, formaterPrix, COULEURS_SUGGEREES } from '../../config.js';
-import { useEspace } from '../../context/EspaceContext.jsx';
-import { useTheme } from '../../theme.js';
 
 export default function FicheProduit() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { ajouterArticle } = usePanier();
-  const { espace } = useEspace();
-  const theme = useTheme(espace);
 
   const [produit, setProduit] = useState(null);
   const [tailleChoisie, setTailleChoisie] = useState(null);
@@ -110,7 +106,7 @@ export default function FicheProduit() {
   return (
     <div className="container-page py-10">
       <div className="grid gap-10 md:grid-cols-2">
-        <div className={`aspect-[3/4] overflow-hidden rounded-2xl ${theme.fondClair}`}>
+        <div className="aspect-[3/4] overflow-hidden rounded-2xl bg-rose-light">
           <PhotoProduit
             src={buildImageUrl(produit.image_principale)}
             alt={produit.nom}
@@ -121,19 +117,19 @@ export default function FicheProduit() {
 
         <div>
           {produit.categorie_nom && (
-            <p className={`text-sm uppercase tracking-wide ${theme.texteClair}`}>{produit.categorie_nom}</p>
+            <p className="text-sm uppercase tracking-wide text-rose">{produit.categorie_nom}</p>
           )}
           <h1 className="mt-1 font-display text-2xl font-bold text-gray-900 sm:text-3xl">{produit.nom}</h1>
           {enPromo ? (
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <span className="text-lg text-gray-400 line-through">{formaterPrix(produit.prix)}</span>
-              <span className={`text-2xl font-semibold ${theme.texte}`}>{formaterPrix(produit.prix_promo)}</span>
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white ${theme.badge}`}>
+              <span className="text-2xl font-semibold text-rose-dark">{formaterPrix(produit.prix_promo)}</span>
+              <span className="rounded-full bg-rose px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">
                 -{reduction}%
               </span>
             </div>
           ) : (
-            <p className={`mt-3 text-2xl font-semibold ${theme.texte}`}>{formaterPrix(produit.prix)}</p>
+            <p className="mt-3 text-2xl font-semibold text-rose-dark">{formaterPrix(produit.prix)}</p>
           )}
 
           {produit.description && <p className="mt-4 text-gray-600">{produit.description}</p>}
@@ -151,8 +147,8 @@ export default function FicheProduit() {
                       onClick={() => choisirTaille(taille)}
                       className={`rounded-lg border px-4 py-2 text-sm font-medium transition ${
                         tailleChoisie === taille
-                          ? theme.optionActive
-                          : `border-gray-300 text-gray-700 ${theme.optionHover}`
+                          ? 'border-rose bg-rose text-white'
+                          : 'border-gray-300 text-gray-700 hover:border-rose'
                       } ${!dispoPourTaille ? 'cursor-not-allowed opacity-40 line-through' : ''}`}
                     >
                       {taille}
@@ -178,7 +174,7 @@ export default function FicheProduit() {
                           disabled={indisponible}
                           onClick={() => choisirCouleur(variante.couleur)}
                           className={`h-9 w-9 rounded-full border-2 transition ${
-                            selectionnee ? theme.anneauSelection : 'border-gray-300'
+                            selectionnee ? 'border-rose ring-2 ring-rose ring-offset-2' : 'border-gray-300'
                           } ${indisponible ? 'cursor-not-allowed opacity-30' : ''}`}
                           style={{ backgroundColor: hex }}
                         />
@@ -208,13 +204,13 @@ export default function FicheProduit() {
             </div>
           </div>
 
-          {message && <p className={`mt-4 text-sm font-medium ${theme.texte}`}>{message}</p>}
+          {message && <p className="mt-4 text-sm font-medium text-rose-dark">{message}</p>}
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <button onClick={handleAcheterMaintenant} disabled={!produitEnStock || enRupture} className={theme.bouton}>
+            <button onClick={handleAcheterMaintenant} disabled={!produitEnStock || enRupture} className="btn-rose">
               Acheter maintenant
             </button>
-            <button onClick={handleAjouterAuPanier} disabled={!produitEnStock || enRupture} className={theme.boutonContour}>
+            <button onClick={handleAjouterAuPanier} disabled={!produitEnStock || enRupture} className="btn-rose-outline">
               Ajouter au panier
             </button>
           </div>
