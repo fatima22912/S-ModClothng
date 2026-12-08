@@ -33,10 +33,10 @@ export default function Accueil() {
           </p>
           <div className="flex animate-fade-in-up flex-col gap-4 [animation-delay:300ms] sm:w-80">
             <button onClick={() => choisir('vetements')} className="btn-rose w-full">
-              Voir les Vêtements
+              S'Mod Clothing
             </button>
             <button onClick={() => choisir('bijoux')} className="btn-rose-outline w-full">
-              Voir les Bijoux
+              S'Mod Jewelry
             </button>
           </div>
           <Link
