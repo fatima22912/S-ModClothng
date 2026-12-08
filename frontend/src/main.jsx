@@ -4,15 +4,18 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { PanierProvider } from './context/PanierContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { EspaceProvider } from './context/EspaceContext.jsx';
 import './styles/index.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <PanierProvider>
-          <App />
-        </PanierProvider>
+        <EspaceProvider>
+          <PanierProvider>
+            <App />
+          </PanierProvider>
+        </EspaceProvider>
       </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>

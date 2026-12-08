@@ -1,9 +1,12 @@
-import { Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Outlet, Route, Routes } from 'react-router-dom';
 
 import LayoutVisiteur from './components/LayoutVisiteur.jsx';
 import RouteProtegee from './components/RouteProtegee.jsx';
+import { useEspace } from './context/EspaceContext.jsx';
 
 import Accueil from './pages/visiteur/Accueil.jsx';
+import AccueilEspace from './pages/visiteur/AccueilEspace.jsx';
 import Catalogue from './pages/visiteur/Catalogue.jsx';
 import FicheProduit from './pages/visiteur/FicheProduit.jsx';
 import Panier from './pages/visiteur/Panier.jsx';
@@ -20,14 +23,43 @@ import ConnexionAdmin from './pages/admin/Connexion.jsx';
 import AdminProduits from './pages/admin/Produits.jsx';
 import AdminProprietaires from './pages/admin/Proprietaires.jsx';
 
+function DefinirEspace({ espace }) {
+  const { definirEspace } = useEspace();
+
+  useEffect(() => {
+    definirEspace(espace);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [espace]);
+
+  return <Outlet />;
+}
+
 export default function App() {
   return (
     <Routes>
-      {/* Visiteur */}
+      {/* Écran de choix d'univers */}
+      <Route path="/" element={<Accueil />} />
+
+      {/* Univers Vêtements */}
+      <Route path="/vetements" element={<DefinirEspace espace="vetements" />}>
+        <Route element={<LayoutVisiteur />}>
+          <Route index element={<AccueilEspace />} />
+          <Route path="catalogue" element={<Catalogue />} />
+          <Route path="produits/:id" element={<FicheProduit />} />
+        </Route>
+      </Route>
+
+      {/* Univers Bijoux */}
+      <Route path="/bijoux" element={<DefinirEspace espace="bijoux" />}>
+        <Route element={<LayoutVisiteur />}>
+          <Route index element={<AccueilEspace />} />
+          <Route path="catalogue" element={<Catalogue />} />
+          <Route path="produits/:id" element={<FicheProduit />} />
+        </Route>
+      </Route>
+
+      {/* Panier et commande : partagés entre les deux univers */}
       <Route element={<LayoutVisiteur />}>
-        <Route path="/" element={<Accueil />} />
-        <Route path="/catalogue" element={<Catalogue />} />
-        <Route path="/produits/:id" element={<FicheProduit />} />
         <Route path="/panier" element={<Panier />} />
         <Route path="/commande" element={<Commande />} />
         <Route path="/commande/confirmation" element={<Confirmation />} />

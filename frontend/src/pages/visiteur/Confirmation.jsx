@@ -2,9 +2,11 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import { BOUTIQUE, formaterPrix } from '../../config.js';
 import logoOrangeMoney from '../../assets/orange-money-logo.jpg';
 import logoWave from '../../assets/wave-logo.jpg';
+import { useEspace } from '../../context/EspaceContext.jsx';
 
 export default function Confirmation() {
   const { state } = useLocation();
+  const { espace } = useEspace();
 
   if (!state?.commande) {
     return <Navigate to="/" replace />;
@@ -72,7 +74,7 @@ export default function Confirmation() {
           >
             Envoyer ma capture d'écran sur WhatsApp
           </a>
-          <Link to="/catalogue" className="btn-rose-outline flex-1 text-center">
+          <Link to={`/${espace}/catalogue`} className="btn-rose-outline flex-1 text-center">
             Continuer mes achats
           </Link>
         </div>

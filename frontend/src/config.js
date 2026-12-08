@@ -11,6 +11,12 @@ export const BOUTIQUE = {
   wavePaymentLink: 'https://pay.wave.com/m/M_sn_nSnCGLfVeL3K/c/sn/',
 };
 
+// Noms affichés selon l'univers choisi par le visiteur (vêtements / bijoux)
+export const NOMS_ESPACE = {
+  vetements: "S'Mod Clothing",
+  bijoux: "S'Mod Clothing Jewelry",
+};
+
 export const DEVELOPPEUR = {
   nom: 'Fatou Mbaye',
   telephone: '768328120',

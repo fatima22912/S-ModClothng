@@ -9,7 +9,7 @@ class Produit
     /**
      * Liste des produits actifs avec filtres optionnels.
      */
-    public static function listerActifs(?int $idCategorie = null, ?string $taille = null): array
+    public static function listerActifs(?int $idCategorie = null, ?string $taille = null, ?string $espace = null): array
     {
         $pdo = smod_db();
 
@@ -29,6 +29,11 @@ class Produit
         if ($taille !== null) {
             $sql .= " AND EXISTS (SELECT 1 FROM variantes v WHERE v.id_produit = p.id AND v.taille = :taille)";
             $params['taille'] = $taille;
+        }
+
+        if ($espace !== null) {
+            $sql .= " AND p.espace = :espace";
+            $params['espace'] = $espace;
         }
 
         $sql .= " ORDER BY p.date_creation DESC";
@@ -103,8 +108,8 @@ class Produit
     {
         $pdo = smod_db();
         $stmt = $pdo->prepare(
-            "INSERT INTO produits (nom, description, prix, prix_promo, id_categorie, id_proprietaire, image_principale, actif)
-             VALUES (:nom, :description, :prix, :prix_promo, :id_categorie, :id_proprietaire, :image_principale, :actif)"
+            "INSERT INTO produits (nom, description, prix, prix_promo, id_categorie, id_proprietaire, image_principale, actif, espace)
+             VALUES (:nom, :description, :prix, :prix_promo, :id_categorie, :id_proprietaire, :image_principale, :actif, :espace)"
         );
         $stmt->execute([
             'nom' => $donnees['nom'],
@@ -115,6 +120,7 @@ class Produit
             'id_proprietaire' => $donnees['id_proprietaire'],
             'image_principale' => $donnees['image_principale'] ?? null,
             'actif' => $donnees['actif'] ?? 1,
+            'espace' => $donnees['espace'] ?? 'vetements',
         ]);
 
         return (int) $pdo->lastInsertId();
@@ -131,7 +137,8 @@ class Produit
                 prix_promo = :prix_promo,
                 id_categorie = :id_categorie,
                 image_principale = COALESCE(:image_principale, image_principale),
-                actif = :actif
+                actif = :actif,
+                espace = :espace
              WHERE id = :id"
         );
         $stmt->execute([
@@ -142,6 +149,7 @@ class Produit
             'id_categorie' => $donnees['id_categorie'] ?? null,
             'image_principale' => $donnees['image_principale'] ?? null,
             'actif' => $donnees['actif'] ?? 1,
+            'espace' => $donnees['espace'] ?? 'vetements',
             'id' => $id,
         ]);
     }

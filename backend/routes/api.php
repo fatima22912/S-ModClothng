@@ -25,8 +25,8 @@ function smod_routes(Router $router, array $body, array $query): void
         ProduitController::detail((int) $id);
     });
 
-    $router->get('/api/categories', function () {
-        CategorieController::liste();
+    $router->get('/api/categories', function () use ($query) {
+        CategorieController::liste($query);
     });
 
     // ---- Public : commande & paiement ---------------------------------------

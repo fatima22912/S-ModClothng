@@ -51,11 +51,12 @@ export const api = {
     const params = new URLSearchParams();
     if (filtres.categorie) params.set('categorie', filtres.categorie);
     if (filtres.taille) params.set('taille', filtres.taille);
+    if (filtres.espace) params.set('espace', filtres.espace);
     const suffixe = params.toString() ? `?${params.toString()}` : '';
     return requete(`/produits${suffixe}`);
   },
   obtenirProduit: (id) => requete(`/produits/${id}`),
-  listerCategories: () => requete('/categories'),
+  listerCategories: (espace) => requete(espace ? `/categories?espace=${espace}` : '/categories'),
   creerCommande: (donnees) => requete('/commandes', { method: 'POST', body: donnees }),
   infosPaiementWave: (idCommande) =>
     requete('/paiement/wave/initier', { method: 'POST', body: { id_commande: idCommande } }),

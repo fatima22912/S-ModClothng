@@ -13,8 +13,9 @@ class ProduitController
     {
         $idCategorie = isset($query['categorie']) && $query['categorie'] !== '' ? (int) $query['categorie'] : null;
         $taille = isset($query['taille']) && $query['taille'] !== '' ? $query['taille'] : null;
+        $espace = isset($query['espace']) && $query['espace'] !== '' ? $query['espace'] : null;
 
-        $produits = Produit::listerActifs($idCategorie, $taille);
+        $produits = Produit::listerActifs($idCategorie, $taille, $espace);
         Response::json($produits);
     }
 
@@ -39,6 +40,7 @@ class ProduitController
     {
         $validator = new Validator($donnees);
         $validator->requis('nom')->requis('prix')->numerique('prix')->numerique('prix_promo')->requis('id_proprietaire');
+        $validator->dansListe('espace', ['vetements', 'bijoux']);
 
         if (!$validator->estValide()) {
             Response::erreur($validator->premiereErreur(), 400);
@@ -57,6 +59,7 @@ class ProduitController
             'id_proprietaire' => $donnees['id_proprietaire'] ?? $idProprietaireParDefaut,
             'image_principale' => $donnees['image_principale'] ?? null,
             'actif' => $donnees['actif'] ?? 1,
+            'espace' => $donnees['espace'] ?? 'vetements',
         ]);
 
         if (!empty($donnees['variantes']) && is_array($donnees['variantes'])) {
@@ -75,6 +78,7 @@ class ProduitController
 
         $validator = new Validator($donnees);
         $validator->requis('nom')->requis('prix')->numerique('prix')->numerique('prix_promo');
+        $validator->dansListe('espace', ['vetements', 'bijoux']);
         if (!$validator->estValide()) {
             Response::erreur($validator->premiereErreur(), 400);
         }
@@ -176,9 +180,11 @@ class ProduitController
             'nom' => $produit['nom'],
             'description' => $produit['description'],
             'prix' => $produit['prix'],
+            'prix_promo' => $produit['prix_promo'],
             'id_categorie' => $produit['id_categorie'],
             'image_principale' => $urlImage,
             'actif' => $produit['actif'],
+            'espace' => $produit['espace'],
         ]);
 
         Response::json(['image_principale' => $urlImage]);

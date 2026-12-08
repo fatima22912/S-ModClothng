@@ -9,7 +9,12 @@
 -- ---------------------------------------------------------------------------
 -- Catégories (données de référence, pas de compte)
 -- ---------------------------------------------------------------------------
-INSERT INTO categories (nom) VALUES
-('Robes'),
-('Ensembles'),
-('Hauts');
+INSERT INTO categories (nom, espace) VALUES
+('Robes', 'vetements'),
+('Ensembles', 'vetements'),
+('Hauts', 'vetements'),
+('Colliers', 'bijoux'),
+('Bracelets', 'bijoux'),
+('Bagues', 'bijoux'),
+('Boucles d''oreilles', 'bijoux'),
+('Montres', 'bijoux');

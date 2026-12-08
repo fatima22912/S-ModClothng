@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../services/api.js';
 import CarteProduit from '../../components/CarteProduit.jsx';
+import { useEspace } from '../../context/EspaceContext.jsx';
+import { useTheme } from '../../theme.js';
 
 export default function Catalogue() {
+  const { espace } = useEspace();
+  const theme = useTheme(espace);
   const [produits, setProduits] = useState([]);
   const [categories, setCategories] = useState([]);
   const [categorieActive, setCategorieActive] = useState(null);
@@ -10,18 +14,19 @@ export default function Catalogue() {
   const [erreur, setErreur] = useState('');
 
   useEffect(() => {
-    api.listerCategories().then(setCategories).catch(() => setCategories([]));
-  }, []);
+    api.listerCategories(espace).then(setCategories).catch(() => setCategories([]));
+    setCategorieActive(null);
+  }, [espace]);
 
   useEffect(() => {
     setChargement(true);
     setErreur('');
     api
-      .listerProduits({ categorie: categorieActive })
+      .listerProduits({ categorie: categorieActive, espace })
       .then(setProduits)
       .catch(() => setErreur('Impossible de charger les produits pour le moment.'))
       .finally(() => setChargement(false));
-  }, [categorieActive]);
+  }, [categorieActive, espace]);
 
   return (
     <div className="container-page py-10">
@@ -31,9 +36,7 @@ export default function Catalogue() {
         <button
           onClick={() => setCategorieActive(null)}
           className={`rounded-full px-4 py-2 font-display text-sm font-medium tracking-wide shadow-sm transition ${
-            categorieActive === null
-              ? 'bg-rose text-white shadow-rose/30'
-              : 'bg-rose-light text-rose-dark shadow-none hover:bg-rose/20'
+            categorieActive === null ? theme.pastilleActive : theme.pastilleInactive
           }`}
         >
           Toutes
@@ -43,9 +46,7 @@ export default function Catalogue() {
             key={cat.id}
             onClick={() => setCategorieActive(cat.id)}
             className={`rounded-full px-4 py-2 font-display text-sm font-medium tracking-wide shadow-sm transition ${
-              categorieActive === cat.id
-                ? 'bg-rose text-white shadow-rose/30'
-                : 'bg-rose-light text-rose-dark shadow-none hover:bg-rose/20'
+              categorieActive === cat.id ? theme.pastilleActive : theme.pastilleInactive
             }`}
           >
             {cat.nom}

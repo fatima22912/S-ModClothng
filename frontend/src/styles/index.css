@@ -6,6 +6,10 @@
   --rose: #E6197F;
   --rose-dark: #A80F5C;
   --rose-light: #FCE4F1;
+  --or: #AE8A3E;
+  --or-dark: #7C5E22;
+  --or-light: #F3ECDA;
+  --noir-bijou: #141211;
 }
 
 body {
@@ -24,6 +28,14 @@ h1, h2, h3, .font-display {
 
 .btn-rose-outline {
   @apply inline-flex items-center justify-center rounded-full border-2 border-rose px-6 py-3 font-semibold text-rose transition hover:bg-rose hover:text-white hover:shadow-lg hover:shadow-rose/20 active:scale-95;
+}
+
+.btn-or {
+  @apply inline-flex items-center justify-center rounded-full bg-noir-bijou px-6 py-3 font-semibold tracking-wide text-or-light transition hover:bg-or-dark hover:text-white hover:shadow-lg hover:shadow-or/30 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
+}
+
+.btn-or-outline {
+  @apply inline-flex items-center justify-center rounded-full border-2 border-or px-6 py-3 font-semibold tracking-wide text-or-dark transition hover:bg-or hover:text-white hover:shadow-lg hover:shadow-or/20 active:scale-95;
 }
 
 .container-page {

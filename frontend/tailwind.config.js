@@ -9,6 +9,12 @@ export default {
           dark: '#A80F5C',
           light: '#FCE4F1',
         },
+        or: {
+          DEFAULT: '#AE8A3E',
+          dark: '#7C5E22',
+          light: '#F3ECDA',
+        },
+        'noir-bijou': '#141211',
       },
       fontFamily: {
         display: ['"Playfair Display"', 'serif'],

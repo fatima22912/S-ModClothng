@@ -10,8 +10,20 @@ const LIENS = [
   { to: '/admin/proprietaires', label: 'Propriétaires' },
 ];
 
-const PRODUIT_VIDE = { nom: '', description: '', prix: '', prix_promo: '', id_categorie: '', id_proprietaire: '', actif: true };
-const TAILLES_SUGGEREES = ['XS', 'S', 'M', 'L', 'XL'];
+const PRODUIT_VIDE = {
+  nom: '',
+  description: '',
+  prix: '',
+  prix_promo: '',
+  id_categorie: '',
+  id_proprietaire: '',
+  espace: 'vetements',
+  actif: true,
+};
+const TAILLES_SUGGEREES = {
+  vetements: ['XS', 'S', 'M', 'L', 'XL'],
+  bijoux: ['Unique', '48', '50', '52', '54', '56', '58', '60'],
+};
 
 export default function AdminProduits() {
   const { session } = useAuth();
@@ -20,6 +32,7 @@ export default function AdminProduits() {
   const [proprietaires, setProprietaires] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
+  const [espaceActif, setEspaceActif] = useState('vetements');
 
   const [formulaireOuvert, setFormulaireOuvert] = useState(false);
   const [produitEnEdition, setProduitEnEdition] = useState(null);
@@ -28,6 +41,9 @@ export default function AdminProduits() {
   const [fichierImage, setFichierImage] = useState(null);
   const [enregistrement, setEnregistrement] = useState(false);
   const [erreurFormulaire, setErreurFormulaire] = useState('');
+
+  const produitsFiltres = produits.filter((p) => (p.espace ?? 'vetements') === espaceActif);
+  const categoriesDuFormulaire = categories.filter((c) => (c.espace ?? 'vetements') === champs.espace);
 
   useEffect(() => {
     chargerTout();
@@ -47,8 +63,8 @@ export default function AdminProduits() {
 
   function ouvrirCreation() {
     setProduitEnEdition(null);
-    setChamps({ ...PRODUIT_VIDE, id_proprietaire: proprietaires[0]?.id ?? '' });
-    setVariantes([{ taille: 'M', couleur: COULEURS_SUGGEREES[0].nom, quantite_stock: 0 }]);
+    setChamps({ ...PRODUIT_VIDE, espace: espaceActif, id_proprietaire: proprietaires[0]?.id ?? '' });
+    setVariantes([{ taille: TAILLES_SUGGEREES[espaceActif][0], couleur: COULEURS_SUGGEREES[0].nom, quantite_stock: 0 }]);
     setFichierImage(null);
     setErreurFormulaire('');
     setFormulaireOuvert(true);
@@ -63,6 +79,7 @@ export default function AdminProduits() {
       prix_promo: produit.prix_promo ?? '',
       id_categorie: produit.id_categorie ?? '',
       id_proprietaire: produit.id_proprietaire,
+      espace: produit.espace ?? 'vetements',
       actif: !!produit.actif,
     });
     setVariantes(
@@ -84,7 +101,7 @@ export default function AdminProduits() {
   }
 
   function ajouterTaille() {
-    const tailleLibre = TAILLES_SUGGEREES.find((t) => !variantes.some((v) => v.taille === t)) ?? '';
+    const tailleLibre = TAILLES_SUGGEREES[champs.espace].find((t) => !variantes.some((v) => v.taille === t)) ?? '';
     setVariantes((v) => [...v, { taille: tailleLibre, couleur: COULEURS_SUGGEREES[0].nom, quantite_stock: 0 }]);
   }
 
@@ -160,11 +177,33 @@ export default function AdminProduits() {
         </button>
       </div>
 
+      <div className="mb-6 flex gap-2">
+        <button
+          onClick={() => setEspaceActif('vetements')}
+          className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+            espaceActif === 'vetements' ? 'bg-rose text-white' : 'bg-rose-light text-rose-dark hover:bg-rose/20'
+          }`}
+        >
+          Vêtements
+        </button>
+        <button
+          onClick={() => setEspaceActif('bijoux')}
+          className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+            espaceActif === 'bijoux' ? 'bg-noir-bijou text-or-light' : 'bg-or-light text-or-dark hover:bg-or/20'
+          }`}
+        >
+          Bijoux
+        </button>
+      </div>
+
       {chargement && <p className="text-gray-500">Chargement…</p>}
       {erreur && <p className="text-red-600">{erreur}</p>}
+      {!chargement && !erreur && produitsFiltres.length === 0 && (
+        <p className="text-gray-500">Aucun produit dans cet univers pour le moment.</p>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {produits.map((produit) => (
+        {produitsFiltres.map((produit) => (
           <div key={produit.id} className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
             <div className="aspect-[4/3]">
               <ImageAvecSecours
@@ -256,6 +295,28 @@ export default function AdminProduits() {
               </div>
 
               <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">Univers</label>
+                <div className="flex gap-2">
+                  {['vetements', 'bijoux'].map((esp) => (
+                    <button
+                      key={esp}
+                      type="button"
+                      onClick={() => setChamps((c) => ({ ...c, espace: esp, id_categorie: '' }))}
+                      className={`flex-1 rounded-lg border-2 px-3 py-2 text-sm font-semibold transition ${
+                        champs.espace === esp
+                          ? esp === 'bijoux'
+                            ? 'border-or bg-noir-bijou text-or-light'
+                            : 'border-rose bg-rose text-white'
+                          : 'border-gray-300 text-gray-600'
+                      }`}
+                    >
+                      {esp === 'bijoux' ? 'Bijoux' : 'Vêtements'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">Catégorie</label>
                 <select
                   value={champs.id_categorie}
@@ -263,7 +324,7 @@ export default function AdminProduits() {
                   className="w-full rounded-lg border border-gray-300 px-3 py-2"
                 >
                   <option value="">Aucune</option>
-                  {categories.map((cat) => (
+                  {categoriesDuFormulaire.map((cat) => (
                     <option key={cat.id} value={cat.id}>
                       {cat.nom}
                     </option>
@@ -316,7 +377,7 @@ export default function AdminProduits() {
                           className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm font-medium"
                         >
                           <option value="">Taille</option>
-                          {TAILLES_SUGGEREES.map((t) => (
+                          {TAILLES_SUGGEREES[champs.espace].map((t) => (
                             <option key={t} value={t}>
                               {t}
                             </option>

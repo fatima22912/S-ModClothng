@@ -7,8 +7,9 @@ use Smod\Models\Categorie;
 
 class CategorieController
 {
-    public static function liste(): void
+    public static function liste(array $query): void
     {
-        Response::json(Categorie::listerToutes());
+        $espace = isset($query['espace']) && $query['espace'] !== '' ? $query['espace'] : null;
+        Response::json(Categorie::listerToutes($espace));
     }
 }
