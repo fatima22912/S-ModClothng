@@ -64,9 +64,9 @@ class Commande
 
             $stmtCommande = $pdo->prepare(
                 "INSERT INTO commandes
-                    (nom_client, telephone_client, mode_livraison, adresse_livraison, ville, montant_total, mode_paiement, reference_transaction)
+                    (nom_client, telephone_client, mode_livraison, adresse_livraison, ville, montant_total, mode_paiement, reference_transaction, ip_client)
                  VALUES
-                    (:nom_client, :telephone_client, :mode_livraison, :adresse_livraison, :ville, :montant_total, :mode_paiement, :reference_transaction)"
+                    (:nom_client, :telephone_client, :mode_livraison, :adresse_livraison, :ville, :montant_total, :mode_paiement, :reference_transaction, :ip_client)"
             );
             $stmtCommande->execute([
                 'nom_client' => $entete['nom_client'],
@@ -77,6 +77,7 @@ class Commande
                 'montant_total' => $montantTotal,
                 'mode_paiement' => $entete['mode_paiement'],
                 'reference_transaction' => $entete['reference_transaction'] ?? null,
+                'ip_client' => $entete['ip_client'] ?? null,
             ]);
             $idCommande = (int) $pdo->lastInsertId();
 
@@ -105,6 +106,57 @@ class Commande
         } catch (\Throwable $e) {
             $pdo->rollBack();
             throw $e;
+        }
+    }
+
+    /**
+     * Nombre de commandes créées depuis cette IP dans les X dernières minutes.
+     * Sert à limiter le spam de fausses commandes qui viderait le stock.
+     */
+    public static function compterRecentesParIp(string $ip, int $minutes): int
+    {
+        $pdo = smod_db();
+        $stmt = $pdo->prepare(
+            "SELECT COUNT(*) FROM commandes
+             WHERE ip_client = :ip AND date_creation > CURRENT_TIMESTAMP - (:minutes * INTERVAL '1 minute')"
+        );
+        $stmt->execute(['ip' => $ip, 'minutes' => $minutes]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * Annule les commandes jamais payées après X heures et restitue leur stock.
+     * Appelée à chaque nouvelle commande : pas besoin de tâche planifiée séparée.
+     */
+    public static function annulerCommandesExpirees(int $heures = 24): void
+    {
+        $pdo = smod_db();
+        $stmt = $pdo->prepare(
+            "SELECT id FROM commandes
+             WHERE statut_paiement = 'en_attente' AND statut_commande != 'annulee'
+               AND date_creation < CURRENT_TIMESTAMP - (:heures * INTERVAL '1 hour')"
+        );
+        $stmt->execute(['heures' => $heures]);
+        $idsExpires = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+        foreach ($idsExpires as $idCommande) {
+            $pdo->beginTransaction();
+            try {
+                $stmtLignes = $pdo->prepare(
+                    "SELECT id_variante, quantite FROM lignes_commande WHERE id_commande = :id AND id_variante IS NOT NULL"
+                );
+                $stmtLignes->execute(['id' => $idCommande]);
+                foreach ($stmtLignes->fetchAll() as $ligne) {
+                    Variante::incrementerStock((int) $ligne['id_variante'], (int) $ligne['quantite']);
+                }
+
+                $pdo->prepare("UPDATE commandes SET statut_commande = 'annulee' WHERE id = :id")
+                    ->execute(['id' => $idCommande]);
+
+                $pdo->commit();
+            } catch (\Throwable $e) {
+                $pdo->rollBack();
+            }
         }
     }
 

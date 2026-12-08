@@ -7,6 +7,7 @@ use Smod\Helpers\Response;
 use Smod\Helpers\Validator;
 use Smod\Models\Administrateur;
 use Smod\Models\Proprietaire;
+use Smod\Models\TentativeConnexion;
 
 class AuthController
 {
@@ -22,8 +23,13 @@ class AuthController
         $email = trim($donnees['email']);
         $motDePasse = $donnees['mot_de_passe'];
 
+        if (TentativeConnexion::estBloque($email)) {
+            Response::erreur('Trop de tentatives échouées. Réessayez dans quelques minutes.', 429);
+        }
+
         $proprietaire = Proprietaire::trouverParEmail($email);
         if ($proprietaire && password_verify($motDePasse, $proprietaire['mot_de_passe'])) {
+            TentativeConnexion::reinitialiser($email);
             self::repondreAvecToken($proprietaire['id'], 'proprietaire', [
                 'nom' => $proprietaire['nom'],
                 'nom_boutique' => $proprietaire['nom_boutique'],
@@ -34,6 +40,7 @@ class AuthController
 
         $admin = Administrateur::trouverParEmail($email);
         if ($admin && password_verify($motDePasse, $admin['mot_de_passe'])) {
+            TentativeConnexion::reinitialiser($email);
             self::repondreAvecToken($admin['id'], 'administrateur', [
                 'nom' => $admin['nom'],
                 'email' => $admin['email'],
@@ -41,6 +48,7 @@ class AuthController
             return;
         }
 
+        TentativeConnexion::enregistrerEchec($email);
         Response::erreur('Email ou mot de passe incorrect.', 401);
     }
 

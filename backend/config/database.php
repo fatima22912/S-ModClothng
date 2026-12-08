@@ -18,8 +18,12 @@ function smod_db(): PDO
     $name = env('DB_NAME', 'smod_clothing');
     $user = env('DB_USER', 'postgres');
     $pass = env('DB_PASSWORD', '');
+    $sslmode = env('DB_SSLMODE', '');
 
     $dsn = "pgsql:host={$host};port={$port};dbname={$name}";
+    if ($sslmode !== '') {
+        $dsn .= ";sslmode={$sslmode}";
+    }
 
     $pdo = new PDO($dsn, $user, $pass, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,

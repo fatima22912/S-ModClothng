@@ -9,6 +9,9 @@ use Smod\Models\Commande;
 
 class CommandeController
 {
+    private const MAX_COMMANDES_PAR_FENETRE = 5;
+    private const FENETRE_MINUTES = 10;
+
     public static function creer(array $donnees): void
     {
         $validator = new Validator($donnees);
@@ -33,6 +36,13 @@ class CommandeController
             }
         }
 
+        Commande::annulerCommandesExpirees();
+
+        $ip = self::ipClient();
+        if (Commande::compterRecentesParIp($ip, self::FENETRE_MINUTES) >= self::MAX_COMMANDES_PAR_FENETRE) {
+            Response::erreur('Trop de commandes envoyées récemment. Veuillez réessayer dans quelques minutes.', 429);
+        }
+
         try {
             $commande = Commande::creerAvecLignes([
                 'nom_client' => trim($donnees['nom_client']),
@@ -42,11 +52,21 @@ class CommandeController
                 'ville' => $donnees['ville'],
                 'mode_paiement' => $donnees['mode_paiement'],
                 'reference_transaction' => $donnees['reference_transaction'] ?? null,
+                'ip_client' => $ip,
             ], $panier);
 
             Response::json($commande, 201);
         } catch (RuntimeException $e) {
             Response::erreur($e->getMessage(), 409);
         }
+    }
+
+    private static function ipClient(): string
+    {
+        $forwardedFor = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
+        if ($forwardedFor !== '') {
+            return trim(explode(',', $forwardedFor)[0]);
+        }
+        return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
     }
 }
