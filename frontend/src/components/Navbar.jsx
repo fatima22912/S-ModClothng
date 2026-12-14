@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { usePanier } from '../context/PanierContext.jsx';
 import { useEspace } from '../context/EspaceContext.jsx';
-import { BOUTIQUE } from '../config.js';
+import { NOMS_ESPACE } from '../config.js';
 import logo from '../assets/logo.jpg';
+import logoBijoux from '../assets/logo-bijoux.jpg';
 
 export default function Navbar() {
   const { nombreArticles } = usePanier();
@@ -21,11 +22,14 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 bg-white/95 shadow-sm backdrop-blur">
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <NavLink to={base} className="flex items-center gap-2">
-          <img src={logo} alt={BOUTIQUE.nom} className="h-12 w-auto object-contain sm:h-14" />
-          {espace === 'bijoux' && (
-            <span className="rounded-full bg-rose-light px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-rose-dark">
-              Bijoux
-            </span>
+          {espace === 'bijoux' ? (
+            <img
+              src={logoBijoux}
+              alt={NOMS_ESPACE.bijoux}
+              className="h-12 w-12 rounded-xl object-cover sm:h-14 sm:w-14"
+            />
+          ) : (
+            <img src={logo} alt={NOMS_ESPACE.vetements} className="h-12 w-auto object-contain sm:h-14" />
           )}
         </NavLink>
 

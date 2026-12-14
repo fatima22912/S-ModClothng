@@ -1,8 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useEspace } from '../../context/EspaceContext.jsx';
 import CoeursFlottants from '../../components/CoeursFlottants.jsx';
-import { BOUTIQUE } from '../../config.js';
-import logo from '../../assets/logo.jpg';
+import logoClothing from '../../assets/logo.jpg';
+import logoBijoux from '../../assets/logo-bijoux.jpg';
+
+// Fondu partagé par les deux échos flous : une bande centrée sur la jonction
+// des deux logos, invisible loin de la couture, pleine au milieu.
+const MASQUE_FONDU = 'linear-gradient(to bottom, transparent 10%, black 42%, black 58%, transparent 90%)';
 
 export default function Accueil() {
   const navigate = useNavigate();
@@ -15,18 +19,53 @@ export default function Accueil() {
 
   return (
     <div>
-      <section className="relative flex min-h-[88vh] items-center overflow-hidden bg-rose-light">
+      <section className="relative h-[56vh] overflow-hidden sm:h-[62vh]">
+        {/* Dégradé de fond qui relie la couleur du logo vêtements à celle du logo bijoux */}
+        <div
+          className="absolute inset-0"
+          style={{ background: 'linear-gradient(to bottom, #ffffff 0%, #ffffff 38%, #d27a8a 62%, #d27a8a 100%)' }}
+        />
+
+        {/* Échos flous des deux logos, concentrés sur la couture : pas de ligne de séparation */}
         <img
-          src={logo}
+          src={logoClothing}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-contain object-center opacity-25 blur-[2px]"
+          className="absolute inset-0 h-full w-full object-cover opacity-70 blur-3xl"
+          style={{ maskImage: MASQUE_FONDU, WebkitMaskImage: MASQUE_FONDU }}
         />
-        <div className="absolute inset-0 bg-rose-light/70" />
+        <img
+          src={logoBijoux}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover opacity-70 blur-3xl"
+          style={{ maskImage: MASQUE_FONDU, WebkitMaskImage: MASQUE_FONDU }}
+        />
+
+        {/* Logo S'Mod Clothing, net, en haut */}
+        <div className="absolute inset-x-0 top-0 flex h-1/2 items-center justify-center pb-5">
+          <img
+            src={logoClothing}
+            alt="S'Mod Clothing"
+            className="max-h-[65%] max-w-[60%] object-contain drop-shadow-sm sm:max-w-[45%]"
+          />
+        </div>
+
+        {/* Logo S'Mod Jewelry, net, en bas */}
+        <div className="absolute inset-x-0 bottom-0 flex h-1/2 items-center justify-center pt-5">
+          <img
+            src={logoBijoux}
+            alt="S'Mod Jewelry"
+            className="max-h-[58%] max-w-[42%] rounded-2xl object-contain shadow-md sm:max-w-[30%]"
+          />
+        </div>
+      </section>
+
+      <section className="relative overflow-hidden bg-rose-light py-16">
         <CoeursFlottants />
-        <div className="container-page relative flex w-full flex-col items-center gap-8 py-20 text-center">
-          <h1 className="animate-fade-in-up font-display text-4xl font-bold text-rose-dark sm:text-5xl md:text-6xl">
-            Découvrez notre collection exclusive {BOUTIQUE.nom}
+        <div className="container-page relative flex flex-col items-center gap-8 text-center">
+          <h1 className="animate-fade-in-up font-display text-3xl font-bold text-rose-dark sm:text-4xl md:text-5xl">
+            Deux univers, une seule maison
           </h1>
           <p className="max-w-2xl animate-fade-in-up text-lg text-gray-700 [animation-delay:150ms]">
             Des tenues élégantes et des bijoux fins pour femme.
