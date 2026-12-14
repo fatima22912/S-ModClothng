@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { usePanier } from '../context/PanierContext.jsx';
 import { useEspace } from '../context/EspaceContext.jsx';
 import { NOMS_ESPACE } from '../config.js';
@@ -9,8 +9,12 @@ import logoBijoux from '../assets/logo-bijoux.jpg';
 export default function Navbar() {
   const { nombreArticles } = usePanier();
   const { espace } = useEspace();
+  const { pathname } = useLocation();
   const [menuOuvert, setMenuOuvert] = useState(false);
 
+  // Sur l'accueil (le choix d'univers), le logo affiché est toujours celui
+  // de S'Mod Clothing, quel que soit le dernier univers visité.
+  const surAccueil = pathname === '/';
   const base = `/${espace}`;
   const liens = [
     { to: base, label: 'Accueil', fin: true },
@@ -21,8 +25,8 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 bg-white/95 shadow-sm backdrop-blur">
       <div className="container-page flex h-16 items-center justify-between gap-4">
-        <NavLink to={base} className="flex items-center gap-2">
-          {espace === 'bijoux' ? (
+        <NavLink to={surAccueil ? '/' : base} className="flex items-center gap-2">
+          {espace === 'bijoux' && !surAccueil ? (
             <img
               src={logoBijoux}
               alt={NOMS_ESPACE.bijoux}
