@@ -38,13 +38,15 @@ export const COULEURS_SUGGEREES = [
   { nom: 'Violet', hex: '#7C3AED' },
 ];
 
-// Couleurs disponibles pour l'univers bijoux (S'Mod Jewelry) uniquement.
-// "Multicolore" n'a pas de teinte unique : on lui donne un dégradé via gradient
-// plutôt qu'un hex, les composants d'affichage doivent gérer ce cas.
+// Couleurs disponibles pour l'univers bijoux (S'Mod Jewelry) : les couleurs
+// classiques plus Doré/Argenté/Multicolore. "Multicolore" n'a pas de teinte
+// unique : on lui donne un dégradé via gradient plutôt qu'un hex, les
+// composants d'affichage doivent gérer ce cas.
 export const COULEURS_BIJOUX = [
   { nom: 'Doré', hex: '#D4AF37' },
   { nom: 'Argenté', hex: '#C0C0C0' },
   { nom: 'Multicolore', gradient: 'linear-gradient(135deg, #D4AF37, #EC4899, #2563EB, #16A34A)' },
+  ...COULEURS_SUGGEREES,
 ];
 
 export function couleursPourEspace(espace) {
