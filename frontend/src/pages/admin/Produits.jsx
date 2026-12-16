@@ -3,7 +3,7 @@ import LayoutEspacePro from '../../components/LayoutEspacePro.jsx';
 import ImageAvecSecours from '../../components/ImageAvecSecours.jsx';
 import { api, ApiError } from '../../services/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { buildImageUrl, formaterPrix, COULEURS_SUGGEREES } from '../../config.js';
+import { buildImageUrl, formaterPrix, COULEURS_SUGGEREES, couleursPourEspace } from '../../config.js';
 
 const LIENS = [
   { to: '/admin/produits', label: 'Produits', fin: true },
@@ -64,7 +64,7 @@ export default function AdminProduits() {
   function ouvrirCreation() {
     setProduitEnEdition(null);
     setChamps({ ...PRODUIT_VIDE, espace: espaceActif, id_proprietaire: proprietaires[0]?.id ?? '' });
-    setVariantes([{ taille: TAILLES_SUGGEREES[espaceActif][0], couleur: COULEURS_SUGGEREES[0].nom, quantite_stock: 0 }]);
+    setVariantes([{ taille: TAILLES_SUGGEREES[espaceActif][0], couleur: couleursPourEspace(espaceActif)[0].nom, quantite_stock: 0 }]);
     setFichierImage(null);
     setErreurFormulaire('');
     setFormulaireOuvert(true);
@@ -72,6 +72,7 @@ export default function AdminProduits() {
 
   function ouvrirEdition(produit) {
     setProduitEnEdition(produit);
+    const espace = produit.espace ?? 'vetements';
     setChamps({
       nom: produit.nom,
       description: produit.description ?? '',
@@ -79,13 +80,13 @@ export default function AdminProduits() {
       prix_promo: produit.prix_promo ?? '',
       id_categorie: produit.id_categorie ?? '',
       id_proprietaire: produit.id_proprietaire,
-      espace: produit.espace ?? 'vetements',
+      espace,
       actif: !!produit.actif,
     });
     setVariantes(
       produit.variantes?.length
-        ? produit.variantes.map((v) => ({ ...v, couleur: v.couleur ?? COULEURS_SUGGEREES[0].nom }))
-        : [{ taille: 'M', couleur: COULEURS_SUGGEREES[0].nom, quantite_stock: 0 }]
+        ? produit.variantes.map((v) => ({ ...v, couleur: v.couleur ?? couleursPourEspace(espace)[0].nom }))
+        : [{ taille: 'M', couleur: couleursPourEspace(espace)[0].nom, quantite_stock: 0 }]
     );
     setFichierImage(null);
     setErreurFormulaire('');
@@ -102,14 +103,15 @@ export default function AdminProduits() {
 
   function ajouterTaille() {
     const tailleLibre = TAILLES_SUGGEREES[champs.espace].find((t) => !variantes.some((v) => v.taille === t)) ?? '';
-    setVariantes((v) => [...v, { taille: tailleLibre, couleur: COULEURS_SUGGEREES[0].nom, quantite_stock: 0 }]);
+    setVariantes((v) => [...v, { taille: tailleLibre, couleur: couleursPourEspace(champs.espace)[0].nom, quantite_stock: 0 }]);
   }
 
   function ajouterCouleur(taille) {
     setVariantes((v) => {
+      const couleursDispo = couleursPourEspace(champs.espace);
       const couleursUtilisees = v.filter((item) => item.taille === taille).map((item) => item.couleur);
       const couleurLibre =
-        COULEURS_SUGGEREES.find((c) => !couleursUtilisees.includes(c.nom))?.nom ?? COULEURS_SUGGEREES[0].nom;
+        couleursDispo.find((c) => !couleursUtilisees.includes(c.nom))?.nom ?? couleursDispo[0].nom;
       return [...v, { taille, couleur: couleurLibre, quantite_stock: 0 }];
     });
   }
@@ -396,7 +398,7 @@ export default function AdminProduits() {
                               className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm"
                             >
                               <option value="">Aucune couleur</option>
-                              {COULEURS_SUGGEREES.map((c) => (
+                              {couleursPourEspace(champs.espace).map((c) => (
                                 <option key={c.nom} value={c.nom}>
                                   {c.nom}
                                 </option>

@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../services/api.js';
 import { usePanier } from '../../context/PanierContext.jsx';
 import PhotoProduit from '../../components/PhotoProduit.jsx';
-import { buildImageUrl, formaterPrix, COULEURS_SUGGEREES } from '../../config.js';
+import { buildImageUrl, formaterPrix, couleursPourEspace } from '../../config.js';
 
 export default function FicheProduit() {
   const { id } = useParams();
@@ -162,7 +162,8 @@ export default function FicheProduit() {
                   <p className="mb-2 font-medium text-gray-800">Couleur</p>
                   <div className="flex flex-wrap gap-3">
                     {variantesTaille.map((variante) => {
-                      const hex = COULEURS_SUGGEREES.find((c) => c.nom === variante.couleur)?.hex ?? '#D1D5DB';
+                      const couleurInfo = couleursPourEspace(produit.espace).find((c) => c.nom === variante.couleur);
+                      const fond = couleurInfo?.gradient ?? couleurInfo?.hex ?? '#D1D5DB';
                       const selectionnee = couleurChoisie === variante.couleur;
                       const indisponible = variante.quantite_stock < 1;
                       return (
@@ -176,7 +177,7 @@ export default function FicheProduit() {
                           className={`h-9 w-9 rounded-full border-2 transition ${
                             selectionnee ? 'border-rose ring-2 ring-rose ring-offset-2' : 'border-gray-300'
                           } ${indisponible ? 'cursor-not-allowed opacity-30' : ''}`}
-                          style={{ backgroundColor: hex }}
+                          style={{ background: fond }}
                         />
                       );
                     })}
